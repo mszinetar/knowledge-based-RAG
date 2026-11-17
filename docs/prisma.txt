@@ -1,0 +1,1 @@
+Prisma is a next-generation ORM for Node.js and TypeScript. It is used to query databases like PostgreSQL, MySQL, and SQLite. Prisma provides a type-safe database client and works seamlessly with frameworks like Express.js and Next.js.
