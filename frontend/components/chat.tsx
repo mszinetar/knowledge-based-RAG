@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useChat } from "@ai-sdk/react"
 
+import { useGraphMode } from "@/lib/graph-mode"
 import { type GatewayModel } from "@/lib/models"
 import { type ChatUIMessage } from "@/lib/types"
 import { ChatMessage } from "@/components/chat-message"
@@ -30,6 +31,7 @@ import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace"
 
 export function Chat({ models }: { models: GatewayModel[] }) {
   const [model, setModel] = React.useState(models[0]?.id ?? "")
+  const { useGraph } = useGraphMode()
 
   const {
     messages,
@@ -47,6 +49,9 @@ export function Chat({ models }: { models: GatewayModel[] }) {
   const isBusy = status === "submitted" || status === "streaming"
   const lastMessage = messages.at(-1)
 
+  const handleSend = (text: string) =>
+    sendMessage({ text }, { body: { model: resolvedModel, useGraph } })
+
   return (
     <div className="mx-auto flex min-h-0 w-full flex-1 flex-col">
       {messages.length === 0 ? (
@@ -60,14 +65,7 @@ export function Chat({ models }: { models: GatewayModel[] }) {
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Suggestions
-                onSelect={(prompt) =>
-                  sendMessage(
-                    { text: prompt },
-                    { body: { model: resolvedModel } }
-                  )
-                }
-              />
+              <Suggestions count={5} onSelect={handleSend} />
             </EmptyContent>
           </Empty>
         </div>
@@ -90,7 +88,7 @@ export function Chat({ models }: { models: GatewayModel[] }) {
                           ? () =>
                               regenerate({
                                 messageId: message.id,
-                                body: { model: resolvedModel },
+                                body: { model: resolvedModel, useGraph },
                               })
                           : undefined
                       }
@@ -127,14 +125,15 @@ export function Chat({ models }: { models: GatewayModel[] }) {
             <AlertDescription>{error.message}</AlertDescription>
           </Alert>
         )}
+        {messages.length > 0 && !isBusy && (
+          <Suggestions count={3} onSelect={handleSend} />
+        )}
         <PromptForm
           models={models}
           model={resolvedModel}
           onModelChange={setModel}
           isBusy={isBusy}
-          onSubmit={(text) =>
-            sendMessage({ text }, { body: { model: resolvedModel } })
-          }
+          onSubmit={handleSend}
           onStop={() => stop()}
         />
       </div>
