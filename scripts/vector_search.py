@@ -40,7 +40,7 @@ print(f"Successfully loaded {len(documents)} documents into the database\n")
 
 # 5. TEST SEARCH
 # Let's try out semantic (meaning-based) search!
-test_query = "What ORM should I use to connect a Node backend to a relational database?"
+test_query = "What frontend library should i use for javascript?"
 print(f"🔍 Question: '{test_query}'\n")
 
 # ChromaDB automatically converts the query into a vector and finds the closest matching documents
@@ -50,7 +50,7 @@ results = collection.query(
 )
 
 # Print the formatted results
-print("🏆 Top results:")
+print("Top results:")
 for i in range(len(results['ids'][0])):
     doc_id = results['ids'][0][i]
     distance = results['distances'][0][i]  # Smaller number = greater similarity / shorter distance

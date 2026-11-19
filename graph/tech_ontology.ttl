@@ -1,0 +1,76 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tech: <http://example.org/tech#> .
+
+# --- Classes (categories) ---
+tech:Technology rdf:type rdfs:Class .
+tech:Language rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+tech:FrontendLibrary rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+tech:BackendFramework rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+tech:Database rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+tech:ORM rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+tech:Infrastructure rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+tech:Runtime rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
+
+# --- Properties (Connections) ---
+tech:usesLanguage rdf:type rdf:Property ; rdfs:domain tech:Technology ; rdfs:range tech:Language .
+tech:dependsOn rdf:type rdf:Property ; rdfs:domain tech:Technology ; rdfs:range tech:Technology .
+tech:connectsTo rdf:type rdf:Property ; rdfs:domain tech:Technology ; rdfs:range tech:Technology .
+tech:hasDocument rdf:type rdf:Property . # Ez köti össze a gráfot a docs/ mappával
+
+# --- Entitások és a dokumentumtár összekapcsolása ---
+
+# Nyelvek
+tech:JavaScript rdf:type tech:Language ; tech:hasDocument "javascript.txt" .
+tech:TypeScript rdf:type tech:Language ; tech:hasDocument "typescript.txt" .
+tech:Python rdf:type tech:Language ; tech:hasDocument "python.txt" .
+
+# Runtimes
+tech:NodeJS rdf:type tech:Runtime ; 
+    tech:usesLanguage tech:JavaScript ;
+    tech:hasDocument "nodejs.txt" .
+
+# Frontend
+tech:React rdf:type tech:FrontendLibrary ; 
+    tech:usesLanguage tech:JavaScript ;
+    tech:hasDocument "react.txt" .
+
+tech:NextJS rdf:type tech:BackendFramework ; 
+    tech:dependsOn tech:React ;
+    tech:usesLanguage tech:TypeScript ;
+    tech:hasDocument "nextjs.txt" .
+
+tech:TailwindCSS rdf:type tech:FrontendLibrary ;
+    tech:hasDocument "tailwindcss.txt" .
+
+# Backend
+tech:Express rdf:type tech:BackendFramework ; 
+    tech:dependsOn tech:NodeJS ;
+    tech:usesLanguage tech:JavaScript ;
+    tech:hasDocument "express.txt" .
+
+tech:FastAPI rdf:type tech:BackendFramework ; 
+    tech:usesLanguage tech:Python ;
+    tech:hasDocument "fastapi.txt" .
+
+# Adatbázisok és ORM-ek
+tech:PostgreSQL rdf:type tech:Database ; 
+    tech:hasDocument "postgresql.txt" .
+
+tech:Redis rdf:type tech:Database ; 
+    tech:hasDocument "redis.txt" .
+
+tech:Prisma rdf:type tech:ORM ; 
+    tech:usesLanguage tech:TypeScript ;
+    tech:dependsOn tech:NodeJS ;
+    tech:connectsTo tech:PostgreSQL ;
+    tech:hasDocument "prisma.txt" .
+
+tech:SQLAlchemy rdf:type tech:ORM ; 
+    tech:usesLanguage tech:Python ;
+    tech:connectsTo tech:PostgreSQL ;
+    tech:hasDocument "sqlalchemy.txt" .
+
+# Infrastruktúra
+tech:Docker rdf:type tech:Infrastructure ;
+    tech:hasDocument "docker.txt" .

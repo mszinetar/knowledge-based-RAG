@@ -1,3 +1,7 @@
 Next.js is an open-source full-stack web development framework created by the private company Vercel providing React-based web applications with server-side rendering and static rendering.
 React documentation mentions Next.js among "Recommended Toolchains" advising it to developers when "building a server-rendered website with Node.js". Where traditional React apps can only render their content in the client-side browser, Next.js extends this functionality to include applications rendered on the server-side.
-The copyright and trademarks for Next.js are owned by Vercel, which also maintains and leads its open-source development.
+The copyright and trademarks for Next.js are owned by Vercel, which also maintains and leads its open-source development. You can initialise a new nextJs project with the following terminal script: npx create-next-app@latest.
+
+The create-next-app CLI allow you to create a new Next.js application using the default template or an example from a public GitHub repository. It is the easiest way to get started with Next.js. For npm use npx create-next-app@latest [project-name] [options], for pnpm use pnpm create next-app [project-name] [options],
+for yarn use yarn create next-app [project-name] [options], for bun use bun create next-app [project-name] [options].
+
