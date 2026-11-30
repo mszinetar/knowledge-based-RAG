@@ -18,12 +18,12 @@ app = FastAPI()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-# 2. Connect to ChromaDB (Vector Database)
+# 2. ChromaDB 
 db_path = os.path.join(os.getcwd(), "chroma_db")
 chroma_client = chromadb.PersistentClient(path=db_path)
 collection = chroma_client.get_collection(name="tech_stack")
 
-# 3. Load the RDF Knowledge Graph
+# 3. RDF
 graph = rdflib.Graph()
 graph.parse("graph/tech_ontology.ttl", format="turtle")
 
@@ -60,7 +60,6 @@ def is_overview_question(question: str) -> bool:
 def retrieve_graph_rag_context(
     question: str, use_graph: bool = True
 ) -> tuple[list[str], str, str]:
-    """Runs Vector Search + optional 1-hop & 2-hop SPARQL Graph Search."""
     graph_lines = []
 
     if is_overview_question(question):
@@ -93,7 +92,7 @@ def retrieve_graph_rag_context(
 
         if use_graph:
             for doc_id in retrieved_ids:
-                # 1. Outgoing 1-hop triples: entity -> property -> target
+                # 1. Outgoing 1-hop triples
                 outgoing_query = f"""
                 PREFIX tech: <http://example.org/tech#>
                 SELECT ?entity ?property ?target
@@ -111,7 +110,7 @@ def retrieve_graph_rag_context(
                         if triple not in graph_lines:
                             graph_lines.append(triple)
 
-                # 2. Incoming 1-hop triples: source -> property -> entity
+                # 2. Incoming 1-hop triples
                 incoming_query = f"""
                 PREFIX tech: <http://example.org/tech#>
                 SELECT ?source ?property ?entity
@@ -128,7 +127,7 @@ def retrieve_graph_rag_context(
                     if triple not in graph_lines:
                         graph_lines.append(triple)
 
-                # 3. 2-hop triples via shared intermediate nodes (e.g. SQLAlchemy -> Python <- FastAPI)
+                # 3. 2-hop triples 
                 two_hop_query = f"""
                 PREFIX tech: <http://example.org/tech#>
                 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -171,9 +170,9 @@ Answer the user's question using ONLY {source_label} provided below.
 
 STRICT RULES:
 1. If the user asks what you know about or asks for an overview of your knowledge base, group all technologies by category (Languages, Runtimes, Frontend Libraries, Backend Frameworks, Databases, ORMs, Infrastructure) and include a concise 1-sentence summary of each technology using the Document details, along with how they connect.
-2. If the user's question is unrelated to the technologies in the context (e.g., general trivia, creative writing, stories, dinner plans) OR cannot be answered from the provided context, you MUST refuse by saying: "I don't have information about that in my knowledge base."
+2. If the user's question is unrelated to the technologies in the context (e.g., general trivia, creative writing, stories, making plans) OR cannot be answered from the provided context, you MUST refuse by saying: "I don't have information about that in my knowledge base."
 3. Do NOT invent stories, analogies, or outside facts to force the context to fit an unrelated prompt.
-4. Write your answer in clean, natural prose—do NOT quote raw RDF triple syntax (like "(Prisma usesLanguage TypeScript)") in your final response.
+4. Write your answer in clean, natural prose — do NOT quote raw RDF triple syntax (like "(Prisma usesLanguage TypeScript)") in your final response.
 
 {graph_section}DETAILS FROM THE DOCUMENTS (Text descriptions):
 {context_text}
@@ -185,7 +184,6 @@ QUESTION:
 
 
 def extract_user_prompt(messages: list[dict]) -> str:
-    """Extracts the latest user message text from AI SDK UIMessage format."""
     for msg in reversed(messages):
         if msg.get("role") == "user":
             parts = msg.get("parts", [])
@@ -204,7 +202,6 @@ async def stream_ai_sdk_response(question: str, model_id: str, use_graph: bool =
     actual_model: str | None = model_id
     used_fallback = False
 
-    # 1. Start stream & immediately open the spinning "Thinking" trace
     search_msg = (
         "Searching ChromaDB vectors & querying RDF graph...\n\n"
         if use_graph
@@ -214,7 +211,6 @@ async def stream_ai_sdk_response(question: str, model_id: str, use_graph: bool =
     yield f"data: {json.dumps({'type': 'reasoning-start', 'id': reasoning_id})}\n\n"
     yield f"data: {json.dumps({'type': 'reasoning-delta', 'id': reasoning_id, 'delta': search_msg})}\n\n"
 
-    # 2. Run retrieval without blocking the event loop
     doc_ids, graph_context, full_prompt = await asyncio.to_thread(
         retrieve_graph_rag_context, question, use_graph
     )
@@ -233,7 +229,6 @@ async def stream_ai_sdk_response(question: str, model_id: str, use_graph: bool =
         )
     yield f"data: {json.dumps({'type': 'reasoning-delta', 'id': reasoning_id, 'delta': trace_summary})}\n\n"
 
-    # 3. Keep "Thinking" spinning until the first text token arrives from Gemini
     reasoning_closed = False
 
     def close_reasoning_and_start_text() -> str:

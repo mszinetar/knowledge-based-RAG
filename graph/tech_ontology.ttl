@@ -2,7 +2,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix tech: <http://example.org/tech#> .
 
-# --- Classes (categories) ---
+# --- Classes 
 tech:Technology rdf:type rdfs:Class .
 tech:Language rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
 tech:FrontendLibrary rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
@@ -12,25 +12,23 @@ tech:ORM rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
 tech:Infrastructure rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
 tech:Runtime rdf:type rdfs:Class ; rdfs:subClassOf tech:Technology .
 
-# --- Properties (Connections) ---
+# --- Properties 
 tech:usesLanguage rdf:type rdf:Property ; rdfs:domain tech:Technology ; rdfs:range tech:Language .
 tech:dependsOn rdf:type rdf:Property ; rdfs:domain tech:Technology ; rdfs:range tech:Technology .
 tech:connectsTo rdf:type rdf:Property ; rdfs:domain tech:Technology ; rdfs:range tech:Technology .
 tech:hasDocument rdf:type rdf:Property . # Ez köti össze a gráfot a docs/ mappával
 
-# --- Entitások és a dokumentumtár összekapcsolása ---
-
-# Nyelvek
+# --- Languages
 tech:JavaScript rdf:type tech:Language ; tech:hasDocument "javascript.txt" .
 tech:TypeScript rdf:type tech:Language ; tech:hasDocument "typescript.txt" .
 tech:Python rdf:type tech:Language ; tech:hasDocument "python.txt" .
 
-# Runtimes
+# --- Runtimes
 tech:NodeJS rdf:type tech:Runtime ; 
     tech:usesLanguage tech:JavaScript ;
     tech:hasDocument "nodejs.txt" .
 
-# Frontend
+# --- Frontend
 tech:React rdf:type tech:FrontendLibrary ; 
     tech:usesLanguage tech:JavaScript ;
     tech:hasDocument "react.txt" .
@@ -43,7 +41,7 @@ tech:NextJS rdf:type tech:BackendFramework ;
 tech:TailwindCSS rdf:type tech:FrontendLibrary ;
     tech:hasDocument "tailwindcss.txt" .
 
-# Backend
+# --- Backend
 tech:Express rdf:type tech:BackendFramework ; 
     tech:dependsOn tech:NodeJS ;
     tech:usesLanguage tech:JavaScript ;
@@ -53,7 +51,7 @@ tech:FastAPI rdf:type tech:BackendFramework ;
     tech:usesLanguage tech:Python ;
     tech:hasDocument "fastapi.txt" .
 
-# Adatbázisok és ORM-ek
+# --- DB, ORM
 tech:PostgreSQL rdf:type tech:Database ; 
     tech:hasDocument "postgresql.txt" .
 
@@ -71,6 +69,6 @@ tech:SQLAlchemy rdf:type tech:ORM ;
     tech:connectsTo tech:PostgreSQL ;
     tech:hasDocument "sqlalchemy.txt" .
 
-# Infrastruktúra
+# --- Infrastructure
 tech:Docker rdf:type tech:Infrastructure ;
     tech:hasDocument "docker.txt" .

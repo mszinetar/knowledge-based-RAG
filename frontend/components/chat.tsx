@@ -60,8 +60,7 @@ export function Chat({ models }: { models: GatewayModel[] }) {
             <EmptyHeader>
               <EmptyTitle>What can I help with?</EmptyTitle>
               <EmptyDescription>
-                Ask a question about the tech stack knowledge graph and
-                documentation.
+                Ask a question about a tech stack or learn more about the knowledge base
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
